@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolão Copa 2026</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #0a1628;
+            --navy-mid: #112040;
+            --navy-light: #1a3060;
+            --gold: #d4a843;
+            --gold-light: #f0c96a;
+            --green: #1db954;
+            --blue-sel: #4a9eff;
+            --white: #f5f5f0;
+            --muted: rgba(245,245,240,0.45);
+            --card-bg: rgba(255,255,255,0.04);
+            --card-border: rgba(212,168,67,0.18);
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--navy);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Background decoration ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212,168,67,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 100%, rgba(17,32,64,0.8) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        /* ── Header ── */
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .header-eyebrow {
+            font-size: 11px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .header h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(42px, 8vw, 80px);
+            line-height: 0.95;
+            letter-spacing: 2px;
+            color: var(--white);
+        }
+
+        .header h1 span {
+            color: var(--gold);
+        }
+
+        .header-divider {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+            margin: 18px auto;
+            border-radius: 2px;
+        }
+
+        /* ── Rules box ── */
+        .regras-box {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .regra-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(212,168,67,0.1);
+            border: 1px solid rgba(212,168,67,0.3);
+            padding: 10px 18px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gold-light);
+        }
+
+        .regra-pill .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--gold);
+            flex-shrink: 0;
+        }
+
+        /* ── Name input ── */
+        .nome-wrap {
+            margin-bottom: 40px;
+        }
+
+        .nome-label {
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .campo-nome {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 16px;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--card-bg);
+            border: 1.5px solid var(--card-border);
+            border-radius: var(--radius);
+            color: var(--white);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .campo-nome::placeholder { color: rgba(245,245,240,0.3); }
+
+        .campo-nome:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(212,168,67,0.12);
+        }
+
+        /* ── Progress bar ── */
+        .progress-area {
+            margin-bottom: 32px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .progress-label {
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .progress-counter {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            color: var(--gold);
+            letter-spacing: 1px;
+        }
+
+        .progress-bar-bg {
+            background: rgba(255,255,255,0.07);
+            border-radius: 100px;
+            height: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 100px;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+            transition: width 0.4s cubic-bezier(0.34,1.56,0.64,1);
+            width: 0%;
+        }
+
+        /* ── Grid ── */
+        .grupos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        /* ── Group card ── */
+        .grupo-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 18px;
+            transition: border-color 0.2s, transform 0.15s;
+            backdrop-filter: blur(6px);
+        }
+
+        .grupo-card:hover {
+            border-color: rgba(212,168,67,0.35);
+            transform: translateY(-1px);
+        }
+
+        .grupo-card.completo {
+            border-color: rgba(29,185,84,0.4);
+            background: rgba(29,185,84,0.04);
+        }
+
+        .grupo-card.dois {
+            border-color: rgba(74,158,255,0.4);
+            background: rgba(74,158,255,0.04);
+        }
+
+        .grupo-titulo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 17px;
+            letter-spacing: 2px;
+            color: var(--gold);
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(212,168,67,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .grupo-badge {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 10px;
+            letter-spacing: 1px;
+            padding: 2px 8px;
+            border-radius: 100px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .grupo-card.completo .grupo-badge {
+            opacity: 1;
+            background: rgba(29,185,84,0.15);
+            color: var(--green);
+            border: 1px solid rgba(29,185,84,0.3);
+        }
+
+        .grupo-card.dois .grupo-badge {
+            opacity: 1;
+            background: rgba(74,158,255,0.15);
+            color: var(--blue-sel);
+            border: 1px solid rgba(74,158,255,0.3);
+        }
+
+        /* ── Selection row ── */
+        .selecao {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+            margin-bottom: 2px;
+        }
+
+        .selecao:hover { background: rgba(255,255,255,0.05); }
+
+        .selecao.selecionada { background: rgba(212,168,67,0.1); }
+
+        .selecao img {
+            width: 26px;
+            height: 17px;
+            object-fit: cover;
+            border-radius: 2px;
+            border: 1px solid rgba(255,255,255,0.12);
+            flex-shrink: 0;
+        }
+
+        .selecao-nome {
+            flex: 1;
+            font-size: 13.5px;
+            font-weight: 400;
+            color: var(--white);
+            transition: color 0.15s;
+        }
+
+        .selecao.selecionada .selecao-nome { color: var(--gold-light); font-weight: 500; }
+
+        /* Custom checkbox */
+        .check-custom {
+            width: 18px;
+            height: 18px;
+            border: 1.5px solid rgba(255,255,255,0.2);
+            border-radius: 4px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .selecao.selecionada .check-custom {
+            background: var(--gold);
+            border-color: var(--gold);
+        }
+
+        .check-custom svg {
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        .selecao.selecionada .check-custom svg { opacity: 1; }
+
+        input[type=checkbox] { display: none; }
+
+        /* ── CTA Button ── */
+        .btn-wrap {
+            display: flex;
+            justify-content: center;
+            margin-top: 44px;
+        }
+
+        .btn-gerar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 48px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--navy);
+            border: none;
+            border-radius: var(--radius);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+            box-shadow: 0 4px 24px rgba(212,168,67,0.25);
+        }
+
+        .btn-gerar:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 32px rgba(212,168,67,0.4);
+        }
+
+        .btn-gerar:active { transform: scale(0.98); }
+
+        .btn-gerar svg { width: 20px; height: 20px; }
+
+        /* ── Alerts ── */
+        .alert-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10,22,40,0.85);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .alert-overlay.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .alert-box {
+            background: var(--navy-mid);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+            transform: translateY(16px) scale(0.97);
+            transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .alert-overlay.visible .alert-box { transform: translateY(0) scale(1); }
+
+        .alert-icon {
+            font-size: 36px;
+            margin-bottom: 14px;
+        }
+
+        .alert-msg {
+            font-size: 15px;
+            color: var(--white);
+            line-height: 1.6;
+            margin-bottom: 22px;
+            opacity: 0.9;
+        }
+
+        .alert-btn {
+            padding: 12px 32px;
+            background: var(--gold);
+            color: var(--navy);
+            border: none;
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        .alert-btn:hover { opacity: 0.85; }
+
+        /* ── Responsive ── */
+        @media (max-width: 600px) {
+            .wrapper { padding: 24px 16px 60px; }
+            .grupos-grid { grid-template-columns: 1fr; }
+            .regras-box { gap: 8px; }
+            .btn-gerar { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Custom alert overlay -->
+<div class="alert-overlay" id="alertOverlay">
+    <div class="alert-box">
+        <div class="alert-icon" id="alertIcon">⚠️</div>
+        <p class="alert-msg" id="alertMsg"></p>
+        <button class="alert-btn" onclick="fecharAlert()">Entendi</button>
+    </div>
+</div>
+
+<div class="wrapper">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>BOLÃO<br><span>COPA 2026</span></h1>
+        <div class="header-divider"></div>
+        <div class="regras-box">
+            <div class="regra-pill"><div class="dot"></div>8 grupos com 3 seleções</div>
+            <div class="regra-pill"><div class="dot"></div>4 grupos com 2 seleções</div>
+        </div>
+    </div>
+
+    <!-- Nome -->
+    <div class="nome-wrap">
+        <label class="nome-label" for="nomeUsuario">Seu nome completo</label>
+        <input type="text" id="nomeUsuario" class="campo-nome" placeholder="Digite aqui..." required>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-area">
+        <div class="progress-header">
+            <span class="progress-label">Grupos com 3 seleções</span>
+            <span class="progress-counter" id="progressCounter">0 / 8</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+    </div>
+
+    <!-- Grid -->
+    <div class="grupos-grid" id="grid-container"></div>
+
+    <!-- Button -->
+    <div class="btn-wrap">
+        <button class="btn-gerar" onclick="gerarDocumento()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v13M7 9l5 6 5-6M3 19h18"/>
+            </svg>
+            GERAR COMPROVANTE PDF
+        </button>
+    </div>
+
+</div>
+
+<script>
+const dados = {
+    "Grupo A": [{n:"México",c:"mx"},{n:"África do Sul",c:"za"},{n:"Coreia do Sul",c:"kr"},{n:"Tchéquia",c:"cz"}],
+    "Grupo B": [{n:"Canadá",c:"ca"},{n:"Bósnia",c:"ba"},{n:"Catar",c:"qa"},{n:"Suíça",c:"ch"}],
+    "Grupo C": [{n:"Brasil",c:"br"},{n:"Marrocos",c:"ma"},{n:"Haiti",c:"ht"},{n:"Escócia",c:"gb-sct"}],
+    "Grupo D": [{n:"EUA",c:"us"},{n:"Paraguai",c:"py"},{n:"Austrália",c:"au"},{n:"Turquia",c:"tr"}],
+    "Grupo E": [{n:"Curaçao",c:"cw"},{n:"Equador",c:"ec"},{n:"Alemanha",c:"de"},{n:"Costa do Marfim",c:"ci"}],
+    "Grupo F": [{n:"Japão",c:"jp"},{n:"Holanda",c:"nl"},{n:"Suécia",c:"se"},{n:"Tunísia",c:"tn"}],
+    "Grupo G": [{n:"Bélgica",c:"be"},{n:"Egito",c:"eg"},{n:"Irã",c:"ir"},{n:"Nova Zelândia",c:"nz"}],
+    "Grupo H": [{n:"Espanha",c:"es"},{n:"Cabo Verde",c:"cv"},{n:"Arábia Saudita",c:"sa"},{n:"Uruguai",c:"uy"}],
+    "Grupo I": [{n:"França",c:"fr"},{n:"Iraque",c:"iq"},{n:"Noruega",c:"no"},{n:"Senegal",c:"sn"}],
+    "Grupo J": [{n:"Argentina",c:"ar"},{n:"Argélia",c:"dz"},{n:"Áustria",c:"at"},{n:"Jordânia",c:"jo"}],
+    "Grupo K": [{n:"Colômbia",c:"co"},{n:"RD Congo",c:"cd"},{n:"Portugal",c:"pt"},{n:"Uzbequistão",c:"uz"}],
+    "Grupo L": [{n:"Inglaterra",c:"gb-eng"},{n:"Croácia",c:"hr"},{n:"Gana",c:"gh"},{n:"Panamá",c:"pa"}]
+};
+
+/* ── Build UI ── */
+const container = document.getElementById('grid-container');
+
+for (const [g, times] of Object.entries(dados)) {
+    const card = document.createElement('div');
+    card.className = 'grupo-card';
+    card.id = 'card-' + g.replace(' ', '');
+    card.innerHTML = `
+        <div class="grupo-titulo">
+            ${g}
+            <span class="grupo-badge">✓ COMPLETO</span>
+        </div>
+    `;
+    times.forEach(t => {
+        const row = document.createElement('label');
+        row.className = 'selecao';
+        row.innerHTML = `
+            <img src="https://flagcdn.com/w40/${t.c}.png" alt="${t.n}" loading="lazy">
+            <span class="selecao-nome">${t.n}</span>
+            <input type="checkbox" name="${g}" value="${t.n}">
+            <div class="check-custom">
+                <svg viewBox="0 0 12 10" fill="none" stroke="#0a1628" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="1,5 4.5,9 11,1"/>
+                </svg>
+            </div>
+        `;
+        const cb = row.querySelector('input');
+        cb.addEventListener('change', () => onCheck(cb, row));
+        card.appendChild(row);
+    });
+    container.appendChild(card);
+}
+
+/* ── Alert helpers ── */
+function mostrarAlert(msg, icon = '⚠️') {
+    document.getElementById('alertMsg').textContent = msg;
+    document.getElementById('alertIcon').textContent = icon;
+    document.getElementById('alertOverlay').classList.add('visible');
+}
+
+function fecharAlert() {
+    document.getElementById('alertOverlay').classList.remove('visible');
+}
+
+/* ── Progress ── */
+function atualizarProgress() {
+    let gruposComTres = 0;
+    for (const g in dados) {
+        if (document.querySelectorAll(`input[name="${g}"]:checked`).length === 3) gruposComTres++;
+    }
+    document.getElementById('progressCounter').textContent = gruposComTres + ' / 8';
+    document.getElementById('progressBar').style.width = (gruposComTres / 8 * 100) + '%';
+    return gruposComTres;
+}
+
+/* ── Checkbox logic (same as original) ── */
+function onCheck(el, row) {
+    const grupoAtual = el.name;
+    const marcadosGrupo = document.querySelectorAll(`input[name="${grupoAtual}"]:checked`);
+
+    if (marcadosGrupo.length > 3) {
+        mostrarAlert("Você pode escolher no máximo 3 seleções neste grupo!");
+        el.checked = false;
+        row.classList.remove('selecionada');
+        atualizarProgress();
+        return;
+    }
+
+    let gruposComTres = 0;
+    for (const g in dados) {
+        if (document.querySelectorAll(`input[name="${g}"]:checked`).length === 3) gruposComTres++;
+    }
+
+    if (gruposComTres > 8) {
+        mostrarAlert("Você só pode escolher 3 seleções em 8 grupos!");
+        el.checked = false;
+        row.classList.remove('selecionada');
+        atualizarProgress();
+        return;
+    }
+
+    // Update row visual
+    el.checked ? row.classList.add('selecionada') : row.classList.remove('selecionada');
+
+    // Update card state
+    const cardId = 'card-' + grupoAtual.replace(' ', '');
+    const card = document.getElementById(cardId);
+    const badge = card.querySelector('.grupo-badge');
+    const qtdCard = document.querySelectorAll(`input[name="${grupoAtual}"]:checked`).length;
+    card.classList.toggle('completo', qtdCard === 3);
+    card.classList.toggle('dois', qtdCard === 2);
+    if (qtdCard === 3) badge.textContent = '✓ COMPLETO';
+    else if (qtdCard === 2) badge.textContent = '2 SELEÇÕES';
+    else badge.textContent = '';
+
+    atualizarProgress();
+
+    if (gruposComTres === 8 && marcadosGrupo.length === 3) {
+        mostrarAlert("Você já selecionou os 8 grupos permitidos com 3 seleções. Os próximos grupos poderão ter apenas 2 seleções.", "✅");
+    }
+}
+
+/* ── Hash ── */
+async function gerarHash(texto) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(texto);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* ── Generate PDF (same logic as original) ── */
+async function gerarDocumento() {
+    const nome = document.getElementById('nomeUsuario').value.trim();
+    if (!nome) { mostrarAlert("Por favor, preencha seu nome!", "✏️"); return; }
+
+    const palpites = {};
+    let gruposComTres = 0;
+
+    for (const g in dados) {
+        const escolhidos = Array.from(document.querySelectorAll(`input[name="${g}"]:checked`)).map(i => i.value);
+        if (escolhidos.length < 2 || escolhidos.length > 3) {
+            mostrarAlert("Escolha 2 ou 3 seleções no " + g, "⚠️");
+            return;
+        }
+        if (escolhidos.length === 3) gruposComTres++;
+        palpites[g] = escolhidos;
+    }
+
+    if (gruposComTres !== 8) {
+        mostrarAlert("Você precisa selecionar exatamente 8 grupos com 3 seleções.", "⚠️");
+        return;
+    }
+
+    const agora = new Date();
+    const dataHora = agora.toLocaleString('pt-BR');
+    const senha = "b01abf84324066bdb4eed4d5bf20f887";
+    const textoHash = nome + "|" + dataHora + "|" + JSON.stringify(palpites) + "|" + senha;
+    const hash = await gerarHash(textoHash);
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+    let y = 20;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(20);
+    doc.text("COMPROVANTE OFICIAL DE APOSTA", 105, y, { align: "center" });
+    y += 10;
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "normal");
+    doc.text("Bolão Copa do Mundo 2026", 105, y, { align: "center" });
+    y += 20;
+    doc.setFont("helvetica", "bold");
+    doc.text("Apostador:", 20, y);
+    doc.setFont("helvetica", "normal");
+    doc.text(nome, 55, y);
+    y += 10;
+    doc.setFont("helvetica", "bold");
+    doc.text("Horário da aposta:", 20, y);
+    doc.setFont("helvetica", "normal");
+    doc.text(dataHora, 65, y);
+    y += 20;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.text("Palpites:", 20, y);
+    y += 10;
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "normal");
+
+    for (const [grupo, times] of Object.entries(palpites)) {
+        doc.text(`${grupo}: ${times.join(", ")}`, 20, y);
+        y += 8;
+        if (y > 250) { doc.addPage(); y = 20; }
+    }
+
+    y += 15;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.text("HASH DE VALIDAÇÃO:", 20, y);
+    y += 6;
+    doc.setFont("courier", "normal");
+    doc.setFontSize(8);
+    hash.match(/.{1,64}/g).forEach(linha => { doc.text(linha, 20, y); y += 5; });
+    y += 10;
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(9);
+    doc.text("O hash valida o horário e integridade da aposta.", 105, y, { align: "center" });
+
+    doc.save(`Bolao_2026_${nome.replace(/\s/g, '_')}.pdf`);
+}
+</script>
+</body>
+</html>

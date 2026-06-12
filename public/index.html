@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolão Copa 2026</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #0a1628;
+            --navy-mid: #112040;
+            --navy-light: #1a3060;
+            --gold: #d4a843;
+            --gold-light: #f0c96a;
+            --green: #1db954;
+            --blue-sel: #4a9eff;
+            --red: #e84545;
+            --white: #f5f5f0;
+            --muted: rgba(245, 245, 240, 0.45);
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --card-border: rgba(212, 168, 67, 0.18);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--navy);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212, 168, 67, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 100%, rgba(17, 32, 64, 0.8) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        /* ── Header ── */
+        .header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .header-eyebrow {
+            font-size: 11px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .header h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(42px, 8vw, 80px);
+            line-height: 0.95;
+            letter-spacing: 2px;
+            color: var(--white);
+        }
+
+        .header h1 span {
+            color: var(--gold);
+        }
+
+        .header-divider {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+            margin: 18px auto;
+            border-radius: 2px;
+        }
+
+        .regras-box {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .regra-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(212, 168, 67, 0.1);
+            border: 1px solid rgba(212, 168, 67, 0.3);
+            padding: 10px 18px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gold-light);
+        }
+
+        .regra-pill .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gold);
+            flex-shrink: 0;
+        }
+
+        /* ── Tabs ── */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 32px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 5px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            border-radius: 9px;
+            color: var(--muted);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 16px;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--white);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--navy);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* ── Name input ── */
+        .nome-wrap {
+            margin-bottom: 40px;
+        }
+
+        .nome-label {
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .campo-nome {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 16px;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--card-bg);
+            border: 1.5px solid var(--card-border);
+            border-radius: var(--radius);
+            color: var(--white);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .campo-nome::placeholder {
+            color: rgba(245, 245, 240, 0.3);
+        }
+
+        .campo-nome:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(212, 168, 67, 0.12);
+        }
+
+        /* ── Progress ── */
+        .progress-area {
+            margin-bottom: 32px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .progress-label {
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .progress-counter {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            color: var(--gold);
+            letter-spacing: 1px;
+        }
+
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 100px;
+            height: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 100px;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+            transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            width: 0%;
+        }
+
+        /* ── Groups grid ── */
+        .grupos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .grupo-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 18px;
+            transition: border-color 0.2s, transform 0.15s;
+            backdrop-filter: blur(6px);
+        }
+
+        .grupo-card:hover {
+            border-color: rgba(212, 168, 67, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .grupo-card.completo {
+            border-color: rgba(29, 185, 84, 0.4);
+            background: rgba(29, 185, 84, 0.04);
+        }
+
+        .grupo-card.dois {
+            border-color: rgba(74, 158, 255, 0.4);
+            background: rgba(74, 158, 255, 0.04);
+        }
+
+        .grupo-titulo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 17px;
+            letter-spacing: 2px;
+            color: var(--gold);
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(212, 168, 67, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .grupo-badge {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 10px;
+            letter-spacing: 1px;
+            padding: 2px 8px;
+            border-radius: 100px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .grupo-card.completo .grupo-badge {
+            opacity: 1;
+            background: rgba(29, 185, 84, 0.15);
+            color: var(--green);
+            border: 1px solid rgba(29, 185, 84, 0.3);
+        }
+
+        .grupo-card.dois .grupo-badge {
+            opacity: 1;
+            background: rgba(74, 158, 255, 0.15);
+            color: var(--blue-sel);
+            border: 1px solid rgba(74, 158, 255, 0.3);
+        }
+
+        .selecao {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+            margin-bottom: 2px;
+        }
+
+        .selecao:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .selecao.selecionada {
+            background: rgba(212, 168, 67, 0.1);
+        }
+
+        .selecao img {
+            width: 26px;
+            height: 17px;
+            object-fit: cover;
+            border-radius: 2px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            flex-shrink: 0;
+        }
+
+        .selecao-nome {
+            flex: 1;
+            font-size: 13.5px;
+            font-weight: 400;
+            color: var(--white);
+            transition: color 0.15s;
+        }
+
+        .selecao.selecionada .selecao-nome {
+            color: var(--gold-light);
+            font-weight: 500;
+        }
+
+        .check-custom {
+            width: 18px;
+            height: 18px;
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .selecao.selecionada .check-custom {
+            background: var(--gold);
+            border-color: var(--gold);
+        }
+
+        .check-custom svg {
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        .selecao.selecionada .check-custom svg {
+            opacity: 1;
+        }
+
+        input[type=checkbox] {
+            display: none;
+        }
+
+        /* ── CTA ── */
+        .btn-wrap {
+            display: flex;
+            justify-content: center;
+            margin-top: 44px;
+        }
+
+        .btn-gerar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 48px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--navy);
+            border: none;
+            border-radius: var(--radius);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            box-shadow: 0 4px 24px rgba(212, 168, 67, 0.25);
+        }
+
+        .btn-gerar:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 32px rgba(212, 168, 67, 0.4);
+        }
+
+        .btn-gerar:active {
+            transform: scale(0.98);
+        }
+
+        .btn-gerar svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* ── Alerts ── */
+        .alert-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 22, 40, 0.85);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .alert-overlay.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .alert-box {
+            background: var(--navy-mid);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+            transform: translateY(16px) scale(0.97);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .alert-overlay.visible .alert-box {
+            transform: translateY(0) scale(1);
+        }
+
+        .alert-icon {
+            font-size: 36px;
+            margin-bottom: 14px;
+        }
+
+        .alert-msg {
+            font-size: 15px;
+            color: var(--white);
+            line-height: 1.6;
+            margin-bottom: 22px;
+            opacity: 0.9;
+        }
+
+        .alert-btn {
+            padding: 12px 32px;
+            background: var(--gold);
+            color: var(--navy);
+            border: none;
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        .alert-btn:hover {
+            opacity: 0.85;
+        }
+
+        /* ══════════════════════════════════════
+           RESULTADOS TAB
+        ══════════════════════════════════════ */
+        .results-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .results-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 26px;
+            letter-spacing: 2px;
+            color: var(--gold);
+        }
+
+        .results-meta {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: 1px;
+        }
+
+        .btn-refresh {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: rgba(212, 168, 67, 0.1);
+            border: 1px solid rgba(212, 168, 67, 0.3);
+            border-radius: 8px;
+            color: var(--gold-light);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-refresh:hover {
+            background: rgba(212, 168, 67, 0.2);
+        }
+
+        .btn-refresh svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .btn-refresh.loading svg {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Filter tabs */
+        .results-filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pill {
+            padding: 7px 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.15s;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-pill:hover {
+            color: var(--white);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .filter-pill.active {
+            background: rgba(212, 168, 67, 0.15);
+            border-color: var(--gold);
+            color: var(--gold-light);
+        }
+
+        /* Loading skeleton */
+        .skeleton-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .skeleton-item {
+            height: 72px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .skeleton-item::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.05) 50%, transparent 100%);
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            from {
+                transform: translateX(-100%);
+            }
+
+            to {
+                transform: translateX(100%);
+            }
+        }
+
+        /* Error state */
+        .results-error {
+            text-align: center;
+            padding: 48px 24px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+        }
+
+        .results-error .err-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .results-error p {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* Group section */
+        .result-group-section {
+            margin-bottom: 28px;
+        }
+
+        .result-group-label {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 13px;
+            letter-spacing: 3px;
+            color: var(--gold);
+            margin-bottom: 10px;
+            padding: 0 4px;
+            opacity: 0.7;
+        }
+
+        /* Match card */
+        .match-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 14px 18px;
+            margin-bottom: 8px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 12px;
+            transition: border-color 0.2s;
+        }
+
+        .match-card:hover {
+            border-color: rgba(212, 168, 67, 0.3);
+        }
+
+        .match-team {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .match-team.away {
+            flex-direction: row-reverse;
+            text-align: right;
+        }
+
+        .match-team img {
+            width: 28px;
+            height: 19px;
+            object-fit: cover;
+            border-radius: 2px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            flex-shrink: 0;
+        }
+
+        .match-team-name {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--white);
+            line-height: 1.3;
+        }
+
+        .match-score-box {
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .match-score {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 26px;
+            letter-spacing: 4px;
+            color: var(--white);
+            line-height: 1;
+        }
+
+        .match-score.has-result {
+            color: var(--gold-light);
+        }
+
+        .match-date {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .match-status {
+            display: inline-block;
+            font-size: 9px;
+            letter-spacing: 1px;
+            padding: 2px 7px;
+            border-radius: 100px;
+            margin-top: 4px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .status-done {
+            background: rgba(29, 185, 84, 0.12);
+            color: var(--green);
+            border: 1px solid rgba(29, 185, 84, 0.25);
+        }
+
+        .status-upcoming {
+            background: rgba(74, 158, 255, 0.1);
+            color: var(--blue-sel);
+            border: 1px solid rgba(74, 158, 255, 0.25);
+        }
+
+        .status-today {
+            background: rgba(212, 168, 67, 0.15);
+            color: var(--gold-light);
+            border: 1px solid rgba(212, 168, 67, 0.35);
+            animation: pulse-gold 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-gold {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        /* Summary stats bar */
+        .results-summary {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .summary-stat {
+            flex: 1;
+            min-width: 100px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            text-align: center;
+        }
+
+        .summary-stat-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 32px;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        .summary-stat-lbl {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        /* Empty state */
+        .no-results {
+            text-align: center;
+            padding: 48px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .wrapper {
+                padding: 24px 16px 60px;
+            }
+
+            .grupos-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .regras-box {
+                gap: 8px;
+            }
+
+            .btn-gerar {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .match-team-name {
+                font-size: 12px;
+            }
+
+            .match-card {
+                padding: 12px;
+                gap: 8px;
+            }
+
+            .tabs {
+                gap: 2px;
+            }
+
+            .tab-btn {
+                font-size: 13px;
+                padding: 10px 12px;
+            }
+
+            .results-summary {
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="alert-overlay" id="alertOverlay">
+        <div class="alert-box">
+            <div class="alert-icon" id="alertIcon">⚠️</div>
+            <p class="alert-msg" id="alertMsg"></p>
+            <button class="alert-btn" onclick="fecharAlert()">Entendi</button>
+        </div>
+    </div>
+
+    <div class="wrapper">
+
+        <!-- Header -->
+        <div class="header">
+            <h1>BOLÃO<br><span>COPA 2026</span></h1>
+            <div class="header-divider"></div>
+            <div class="regras-box">
+                <div class="regra-pill">
+                    <div class="dot"></div>8 grupos com 3 seleções
+                </div>
+                <div class="regra-pill">
+                    <div class="dot"></div>4 grupos com 2 seleções
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('apostas')">⚽ Fazer Aposta</button>
+            <button class="tab-btn" onclick="switchTab('resultados')">📊 Resultados</button>
+        </div>
+
+        <!-- ═══════════ TAB: APOSTAS ═══════════ -->
+        <div class="tab-panel active" id="tab-apostas">
+            <div class="nome-wrap">
+                <label class="nome-label" for="nomeUsuario">Seu nome completo</label>
+                <input type="text" id="nomeUsuario" class="campo-nome" placeholder="Digite aqui..." required>
+            </div>
+
+            <div class="progress-area">
+                <div class="progress-header">
+                    <span class="progress-label">Grupos com 3 seleções</span>
+                    <span class="progress-counter" id="progressCounter">0 / 8</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressBar"></div>
+                </div>
+            </div>
+
+            <div class="grupos-grid" id="grid-container"></div>
+
+            <div class="btn-wrap">
+                <button class="btn-gerar" onclick="gerarDocumento()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M12 2v13M7 9l5 6 5-6M3 19h18" />
+                    </svg>
+                    GERAR COMPROVANTE PDF
+                </button>
+            </div>
+        </div>
+
+        <!-- ═══════════ TAB: RESULTADOS ═══════════ -->
+        <div class="tab-panel" id="tab-resultados">
+
+            <div class="results-header">
+                <div>
+                    <div class="results-title">Jogos da Copa 2026</div>
+                    <div class="results-meta" id="results-meta">Carregando dados...</div>
+                </div>
+                <button class="btn-refresh" id="btnRefresh" onclick="carregarResultados(true)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10" />
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                    </svg>
+                    Atualizar
+                </button>
+            </div>
+
+            <!-- Summary stats -->
+            <div class="results-summary" id="results-summary" style="display:none">
+                <div class="summary-stat">
+                    <div class="summary-stat-num" id="stat-played">0</div>
+                    <div class="summary-stat-lbl">Jogados</div>
+                </div>
+                <div class="summary-stat">
+                    <div class="summary-stat-num" id="stat-today">0</div>
+                    <div class="summary-stat-lbl">Hoje</div>
+                </div>
+                <div class="summary-stat">
+                    <div class="summary-stat-num" id="stat-upcoming">0</div>
+                    <div class="summary-stat-lbl">A jogar</div>
+                </div>
+                <div class="summary-stat">
+                    <div class="summary-stat-num" id="stat-goals">0</div>
+                    <div class="summary-stat-lbl">Gols</div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="results-filters" id="results-filters" style="display:none">
+                <button class="filter-pill active" onclick="filtrar('todos', this)">Todos</button>
+                <button class="filter-pill" onclick="filtrar('finalizados', this)">✅ Finalizados</button>
+                <button class="filter-pill" onclick="filtrar('hoje', this)">🔴 Hoje</button>
+                <button class="filter-pill" onclick="filtrar('proximos', this)">🗓 Próximos</button>
+            </div>
+
+            <div id="results-content">
+                <!-- Skeleton loading -->
+                <div class="skeleton-list" id="skeleton">
+                    <div class="skeleton-item"></div>
+                    <div class="skeleton-item"></div>
+                    <div class="skeleton-item"></div>
+                    <div class="skeleton-item"></div>
+                    <div class="skeleton-item"></div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        /* ═══════════════════════════════════════
+           DADOS DOS GRUPOS (bolão)
+        ═══════════════════════════════════════ */
+        const dados = {
+            "Grupo A": [{ n: "México", c: "mx" }, { n: "África do Sul", c: "za" }, { n: "Coreia do Sul", c: "kr" }, { n: "Tchéquia", c: "cz" }],
+            "Grupo B": [{ n: "Canadá", c: "ca" }, { n: "Bósnia", c: "ba" }, { n: "Catar", c: "qa" }, { n: "Suíça", c: "ch" }],
+            "Grupo C": [{ n: "Brasil", c: "br" }, { n: "Marrocos", c: "ma" }, { n: "Haiti", c: "ht" }, { n: "Escócia", c: "gb-sct" }],
+            "Grupo D": [{ n: "EUA", c: "us" }, { n: "Paraguai", c: "py" }, { n: "Austrália", c: "au" }, { n: "Turquia", c: "tr" }],
+            "Grupo E": [{ n: "Curaçao", c: "cw" }, { n: "Equador", c: "ec" }, { n: "Alemanha", c: "de" }, { n: "Costa do Marfim", c: "ci" }],
+            "Grupo F": [{ n: "Japão", c: "jp" }, { n: "Holanda", c: "nl" }, { n: "Suécia", c: "se" }, { n: "Tunísia", c: "tn" }],
+            "Grupo G": [{ n: "Bélgica", c: "be" }, { n: "Egito", c: "eg" }, { n: "Irã", c: "ir" }, { n: "Nova Zelândia", c: "nz" }],
+            "Grupo H": [{ n: "Espanha", c: "es" }, { n: "Cabo Verde", c: "cv" }, { n: "Arábia Saudita", c: "sa" }, { n: "Uruguai", c: "uy" }],
+            "Grupo I": [{ n: "França", c: "fr" }, { n: "Iraque", c: "iq" }, { n: "Noruega", c: "no" }, { n: "Senegal", c: "sn" }],
+            "Grupo J": [{ n: "Argentina", c: "ar" }, { n: "Argélia", c: "dz" }, { n: "Áustria", c: "at" }, { n: "Jordânia", c: "jo" }],
+            "Grupo K": [{ n: "Colômbia", c: "co" }, { n: "RD Congo", c: "cd" }, { n: "Portugal", c: "pt" }, { n: "Uzbequistão", c: "uz" }],
+            "Grupo L": [{ n: "Inglaterra", c: "gb-eng" }, { n: "Croácia", c: "hr" }, { n: "Gana", c: "gh" }, { n: "Panamá", c: "pa" }]
+        };
+
+        /* ═══════════════════════════════════════
+           MAPEAMENTO de nomes (API → pt-BR)
+        ═══════════════════════════════════════ */
+        const nomeMap = {
+            "Mexico": "México", "South Africa": "África do Sul", "South Korea": "Coreia do Sul",
+            "Czech Republic": "Tchéquia", "Canada": "Canadá", "Bosnia": "Bósnia",
+            "Bosnia and Herzegovina": "Bósnia", "Qatar": "Catar", "Switzerland": "Suíça",
+            "Brazil": "Brasil", "Morocco": "Marrocos", "Haiti": "Haiti", "Scotland": "Escócia",
+            "USA": "EUA", "United States": "EUA", "Paraguay": "Paraguai", "Australia": "Austrália",
+            "Turkey": "Turquia", "Curaçao": "Curaçao", "Ecuador": "Equador", "Germany": "Alemanha",
+            "Ivory Coast": "Costa do Marfim", "Japan": "Japão", "Netherlands": "Holanda",
+            "Sweden": "Suécia", "Tunisia": "Tunísia", "Belgium": "Bélgica", "Egypt": "Egito",
+            "Iran": "Irã", "New Zealand": "Nova Zelândia", "Spain": "Espanha",
+            "Cape Verde": "Cabo Verde", "Saudi Arabia": "Arábia Saudita", "Uruguay": "Uruguai",
+            "France": "França", "Iraq": "Iraque", "Norway": "Noruega", "Senegal": "Senegal",
+            "Argentina": "Argentina", "Algeria": "Argélia", "Austria": "Áustria", "Jordan": "Jordânia",
+            "Colombia": "Colômbia", "DR Congo": "RD Congo", "Portugal": "Portugal",
+            "Uzbekistan": "Uzbequistão", "England": "Inglaterra", "Croatia": "Croácia",
+            "Ghana": "Gana", "Panama": "Panamá"
+        };
+
+        /* mapeamento nome → código bandeira */
+        const flagMap = {};
+        Object.values(dados).flat().forEach(t => { flagMap[t.n] = t.c; });
+        // também mapear pelos nomes em inglês
+        const enNames = {
+            "México": "mx", "África do Sul": "za", "Coreia do Sul": "kr", "Tchéquia": "cz",
+            "Canadá": "ca", "Bósnia": "ba", "Bosnia & Herzegovina": "ba", "Catar": "qa", "Suíça": "ch", "Brasil": "br",
+            "Marrocos": "ma", "Haiti": "ht", "Escócia": "gb-sct", "EUA": "us", "Paraguai": "py",
+            "Austrália": "au", "Turquia": "tr", "Curaçao": "cw", "Equador": "ec", "Alemanha": "de",
+            "Costa do Marfim": "ci", "Japão": "jp", "Holanda": "nl", "Suécia": "se", "Tunísia": "tn",
+            "Bélgica": "be", "Egito": "eg", "Irã": "ir", "Nova Zelândia": "nz", "Espanha": "es",
+            "Cabo Verde": "cv", "Arábia Saudita": "sa", "Uruguai": "uy", "França": "fr",
+            "Iraque": "iq", "Noruega": "no", "Senegal": "sn", "Argentina": "ar", "Argélia": "dz",
+            "Áustria": "at", "Jordânia": "jo", "Colômbia": "co", "RD Congo": "cd", "Portugal": "pt",
+            "Uzbequistão": "uz", "Inglaterra": "gb-eng", "Croácia": "hr", "Gana": "gh", "Panamá": "pa"
+        };
+
+        function getFlagCode(nome) {
+            return enNames[nome] || flagMap[nome] || "un";
+        }
+
+        
+        /* ════════════════
+        ═══════════════════════
+           BUILD APOSTAS UI
+        ═══════════════════════════════════════ */
+        const container = document.getElementById('grid-container');
+
+        for (const [g, times] of Object.entries(dados)) {
+            const card = document.createElement('div');
+            card.className = 'grupo-card';
+            card.id = 'card-' + g.replace(' ', '');
+            card.innerHTML = `
+        <div class="grupo-titulo">
+            ${g}
+            <span class="grupo-badge">✓ COMPLETO</span>
+        </div>
+    `;
+            times.forEach(t => {
+                const row = document.createElement('label');
+                row.className = 'selecao';
+                row.innerHTML = `
+            <img src="https://flagcdn.com/w40/${t.c}.png" alt="${t.n}" loading="lazy">
+            <span class="selecao-nome">${t.n}</span>
+            <input type="checkbox" name="${g}" value="${t.n}">
+            <div class="check-custom">
+                <svg viewBox="0 0 12 10" fill="none" stroke="#0a1628" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="1,5 4.5,9 11,1"/>
+                </svg>
+            </div>
+        `;
+                const cb = row.querySelector('input');
+                cb.addEventListener('change', () => onCheck(cb, row));
+                card.appendChild(row);
+            });
+            container.appendChild(card);
+        }
+
+        /* ═══════════════════════════════════════
+           TABS
+        ═══════════════════════════════════════ */
+        let resultadosCarregados = false;
+
+        function switchTab(id) {
+            document.querySelectorAll('.tab-btn').forEach((b, i) => {
+                b.classList.toggle('active', (i === 0 && id === 'apostas') || (i === 1 && id === 'resultados'));
+            });
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('tab-' + id).classList.add('active');
+
+            if (id === 'resultados' && !resultadosCarregados) {
+                carregarResultados();
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           ALERT
+        ═══════════════════════════════════════ */
+        function mostrarAlert(msg, icon = '⚠️') {
+            document.getElementById('alertMsg').textContent = msg;
+            document.getElementById('alertIcon').textContent = icon;
+            document.getElementById('alertOverlay').classList.add('visible');
+        }
+
+        function fecharAlert() {
+            document.getElementById('alertOverlay').classList.remove('visible');
+        }
+
+        /* ═══════════════════════════════════════
+           PROGRESSO
+        ═══════════════════════════════════════ */
+        function atualizarProgress() {
+            let gruposComTres = 0;
+            for (const g in dados) {
+                if (document.querySelectorAll(`input[name="${g}"]:checked`).length === 3) gruposComTres++;
+            }
+            document.getElementById('progressCounter').textContent = gruposComTres + ' / 8';
+            document.getElementById('progressBar').style.width = (gruposComTres / 8 * 100) + '%';
+            return gruposComTres;
+        }
+
+        /* ═══════════════════════════════════════
+           CHECKBOX
+        ═══════════════════════════════════════ */
+        function onCheck(el, row) {
+            const grupoAtual = el.name;
+            const marcadosGrupo = document.querySelectorAll(`input[name="${grupoAtual}"]:checked`);
+
+            if (marcadosGrupo.length > 3) {
+                mostrarAlert("Você pode escolher no máximo 3 seleções neste grupo!");
+                el.checked = false;
+                row.classList.remove('selecionada');
+                atualizarProgress();
+                return;
+            }
+
+            let gruposComTres = 0;
+            for (const g in dados) {
+                if (document.querySelectorAll(`input[name="${g}"]:checked`).length === 3) gruposComTres++;
+            }
+
+            if (gruposComTres > 8) {
+                mostrarAlert("Você só pode escolher 3 seleções em 8 grupos!");
+                el.checked = false;
+                row.classList.remove('selecionada');
+                atualizarProgress();
+                return;
+            }
+
+            el.checked ? row.classList.add('selecionada') : row.classList.remove('selecionada');
+
+            const cardId = 'card-' + grupoAtual.replace(' ', '');
+            const card = document.getElementById(cardId);
+            const badge = card.querySelector('.grupo-badge');
+            const qtdCard = document.querySelectorAll(`input[name="${grupoAtual}"]:checked`).length;
+            card.classList.toggle('completo', qtdCard === 3);
+            card.classList.toggle('dois', qtdCard === 2);
+            if (qtdCard === 3) badge.textContent = '✓ COMPLETO';
+            else if (qtdCard === 2) badge.textContent = '2 SELEÇÕES';
+            else badge.textContent = '';
+
+            atualizarProgress();
+
+            if (gruposComTres === 8 && marcadosGrupo.length === 3) {
+                mostrarAlert("Você já selecionou os 8 grupos permitidos com 3 seleções. Os próximos grupos poderão ter apenas 2 seleções.", "✅");
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           HASH
+        ═══════════════════════════════════════ */
+        async function gerarHash(texto) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(texto);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        /* ═══════════════════════════════════════
+           GERAR PDF
+        ═══════════════════════════════════════ */
+        async function gerarDocumento() {
+            const nome = document.getElementById('nomeUsuario').value.trim();
+            if (!nome) { mostrarAlert("Por favor, preencha seu nome!", "✏️"); return; }
+
+            const palpites = {};
+            let gruposComTres = 0;
+
+            for (const g in dados) {
+                const escolhidos = Array.from(document.querySelectorAll(`input[name="${g}"]:checked`)).map(i => i.value);
+                if (escolhidos.length < 2 || escolhidos.length > 3) {
+                    mostrarAlert("Escolha 2 ou 3 seleções no " + g, "⚠️");
+                    return;
+                }
+                if (escolhidos.length === 3) gruposComTres++;
+                palpites[g] = escolhidos;
+            }
+
+            if (gruposComTres !== 8) {
+                mostrarAlert("Você precisa selecionar exatamente 8 grupos com 3 seleções.", "⚠️");
+                return;
+            }
+
+            const agora = new Date();
+            const dataHora = agora.toLocaleString('pt-BR');
+            const senha = "b01abf84324066bdb4eed4d5bf20f887";
+            const textoHash = nome + "|" + dataHora + "|" + JSON.stringify(palpites) + "|" + senha;
+            const hash = await gerarHash(textoHash);
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+            let y = 20;
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(20);
+            doc.text("COMPROVANTE OFICIAL DE APOSTA", 105, y, { align: "center" });
+            y += 10;
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "normal");
+            doc.text("Bolão Copa do Mundo 2026", 105, y, { align: "center" });
+            y += 20;
+            doc.setFont("helvetica", "bold");
+            doc.text("Apostador:", 20, y);
+            doc.setFont("helvetica", "normal");
+            doc.text(nome, 55, y);
+            y += 10;
+            doc.setFont("helvetica", "bold");
+            doc.text("Horário da aposta:", 20, y);
+            doc.setFont("helvetica", "normal");
+            doc.text(dataHora, 65, y);
+            y += 20;
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(14);
+            doc.text("Palpites:", 20, y);
+            y += 10;
+            doc.setFontSize(11);
+            doc.setFont("helvetica", "normal");
+
+            for (const [grupo, times] of Object.entries(palpites)) {
+                doc.text(`${grupo}: ${times.join(", ")}`, 20, y);
+                y += 8;
+                if (y > 250) { doc.addPage(); y = 20; }
+            }
+
+            y += 15;
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(10);
+            doc.text("HASH DE VALIDAÇÃO:", 20, y);
+            y += 6;
+            doc.setFont("courier", "normal");
+            doc.setFontSize(8);
+            hash.match(/.{1,64}/g).forEach(linha => { doc.text(linha, 20, y); y += 5; });
+            y += 10;
+            doc.setFont("helvetica", "italic");
+            doc.setFontSize(9);
+            doc.text("O hash valida o horário e integridade da aposta.", 105, y, { align: "center" });
+
+            doc.save(`Bolao_2026_${nome.replace(/\s/g, '_')}.pdf`);
+        }
+
+        /* ═══════════════════════════════════════
+           RESULTADOS — API openfootball
+           https://raw.githubusercontent.com/openfootball/worldcup.json/master/2026/worldcup.json
+        ═══════════════════════════════════════ */
+        const API_URL = "https://raw.githubusercontent.com/openfootball/worldcup.json/master/2026/worldcup.json";
+        let allMatches = [];
+        let filtroAtual = 'todos';
+
+        async function carregarResultados(forcar = false) {
+            const btn = document.getElementById('btnRefresh');
+            btn.classList.add('loading');
+            document.getElementById('results-summary').style.display = 'none';
+            document.getElementById('results-filters').style.display = 'none';
+            document.getElementById('results-meta').textContent = 'Buscando dados...';
+            document.getElementById('results-content').innerHTML = `
+        <div class="skeleton-list">
+            <div class="skeleton-item"></div>
+            <div class="skeleton-item"></div>
+            <div class="skeleton-item"></div>
+            <div class="skeleton-item"></div>
+            <div class="skeleton-item"></div>
+        </div>`;
+
+            try {
+                const resp = await fetch(API_URL + '?t=' + Date.now());
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const json = await resp.json();
+                allMatches = json.matches || [];
+                resultadosCarregados = true;
+                renderResultados();
+            } catch (e) {
+                document.getElementById('results-content').innerHTML = `
+            <div class="results-error">
+                <div class="err-icon">🌐</div>
+                <p>Não foi possível carregar os resultados.<br>
+                Verifique sua conexão e tente novamente.</p>
+                <br>
+                <small style="color:var(--muted);font-size:11px">Fonte: github.com/openfootball/worldcup.json</small>
+            </div>`;
+                document.getElementById('results-meta').textContent = 'Erro ao carregar';
+            }
+
+            btn.classList.remove('loading');
+        }
+
+        function parseDate(dateStr) {
+            // formato: "2026-06-11"
+            return new Date(dateStr + 'T12:00:00');
+        }
+
+        function isToday(dateStr) {
+            const today = new Date();
+            const d = new Date(dateStr + 'T12:00:00');
+            return d.getFullYear() === today.getFullYear() &&
+                d.getMonth() === today.getMonth() &&
+                d.getDate() === today.getDate();
+        }
+
+        function hasResult(match) {
+            return match.score && match.score.ft != null;
+        }
+
+        function formatDate(dateStr) {
+            const d = new Date(dateStr + 'T12:00:00');
+            return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+        }
+
+        function renderResultados() {
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+
+            let filtered = allMatches;
+
+            if (filtroAtual === 'finalizados') {
+                filtered = allMatches.filter(m => hasResult(m));
+            } else if (filtroAtual === 'hoje') {
+                filtered = allMatches.filter(m => isToday(m.date));
+            } else if (filtroAtual === 'proximos') {
+                filtered = allMatches.filter(m => {
+                    const d = new Date(m.date + 'T12:00:00');
+                    d.setHours(0, 0, 0, 0);
+                    return d > hoje && !hasResult(m);
+                });
+            }
+
+            // Stats
+            const played = allMatches.filter(m => hasResult(m));
+            const todayGames = allMatches.filter(m => isToday(m.date));
+            const upcoming = allMatches.filter(m => {
+                const d = new Date(m.date + 'T12:00:00'); d.setHours(0, 0, 0, 0);
+                return d > hoje && !hasResult(m);
+            });
+            const totalGoals = played.reduce((acc, m) => acc + (m.score.ft[0] + m.score.ft[1]), 0);
+
+            document.getElementById('stat-played').textContent = played.length;
+            document.getElementById('stat-today').textContent = todayGames.length;
+            document.getElementById('stat-upcoming').textContent = upcoming.length;
+            document.getElementById('stat-goals').textContent = totalGoals;
+            document.getElementById('results-summary').style.display = 'flex';
+            document.getElementById('results-filters').style.display = 'flex';
+
+            const lastUpdate = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('results-meta').textContent =
+                `${allMatches.length} jogos · ${played.length} finalizados · atualizado às ${lastUpdate}`;
+
+            if (filtered.length === 0) {
+                document.getElementById('results-content').innerHTML =
+                    `<div class="no-results">Nenhum jogo encontrado para este filtro.</div>`;
+                return;
+            }
+
+            // Agrupar por grupo (round/group field) ou por rodada
+            const grupos = {};
+            filtered.forEach(m => {
+                const key = m.group ? `Grupo ${m.group}` : (m.round || 'Fase eliminatória');
+                if (!grupos[key]) grupos[key] = [];
+                grupos[key].push(m);
+            });
+
+            let html = '';
+            for (const [grupo, jogos] of Object.entries(grupos)) {
+                html += `<div class="result-group-section">
+            <div class="result-group-label">${grupo}</div>`;
+
+                jogos.forEach(m => {
+                    const team1pt = nomeMap[m.team1] || m.team1;
+                    const team2pt = nomeMap[m.team2] || m.team2;
+                    const flag1 = getFlagCode(team1pt);
+                    const flag2 = getFlagCode(team2pt);
+                    const temResult = hasResult(m);
+                    const score1 = temResult ? m.score.ft[0] : '–';
+                    const score2 = temResult ? m.score.ft[1] : '–';
+                    const scoreClass = temResult ? 'match-score has-result' : 'match-score';
+
+                    let statusLabel, statusClass;
+                    if (temResult) {
+                        statusLabel = 'Finalizado';
+                        statusClass = 'status-done';
+                    } else if (isToday(m.date)) {
+                        statusLabel = 'Hoje';
+                        statusClass = 'status-today';
+                    } else {
+                        statusLabel = formatDate(m.date);
+                        statusClass = 'status-upcoming';
+                    }
+
+                    html += `
+            <div class="match-card">
+                <div class="match-team home">
+                    <img src="https://flagcdn.com/w40/${flag1}.png" alt="${team1pt}" loading="lazy">
+                    <span class="match-team-name">${team1pt}</span>
+                </div>
+                <div class="match-score-box">
+                    <div class="${scoreClass}">${score1} · ${score2}</div>
+                    <span class="match-status ${statusClass}">${statusLabel}</span>
+                </div>
+                <div class="match-team away">
+                    <img src="https://flagcdn.com/w40/${flag2}.png" alt="${team2pt}" loading="lazy">
+                    <span class="match-team-name">${team2pt}</span>
+                </div>
+            </div>`;
+                });
+
+                html += `</div>`;
+            }
+
+            document.getElementById('results-content').innerHTML = html;
+        }
+
+        function filtrar(tipo, el) {
+            filtroAtual = tipo;
+            document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            renderResultados();
+        }
+    </script>
+</body>
+
+</html>

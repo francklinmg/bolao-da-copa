@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolão Copa 2026</title>
+
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        :root {
+            --blue: #003366;
+            --gold: #c6a664;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 3px solid var(--gold);
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+        }
+
+        .campo-nome {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            margin-bottom: 25px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .grupos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .grupo-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            background: #fafafa;
+        }
+
+        .grupo-titulo {
+            font-weight: bold;
+            background: var(--blue);
+            color: white;
+            padding: 8px;
+            text-align: center;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+
+        .selecao {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+            gap: 10px;
+        }
+
+        .selecao span {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+
+        .selecao img {
+            width: 28px;
+            height: 18px;
+            margin-right: 10px;
+            border: 1px solid #ccc;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .btn-gerar {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-gerar:hover {
+            transform: scale(1.02);
+        }
+
+        .regras-box {
+            background: linear-gradient(135deg, #003366, #004080);
+            color: white;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .regras-titulo {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #ffd700;
+        }
+
+        .regras-item {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 15px;
+            border-left: 4px solid #ffd700;
+        }
+
+        .regras-item:last-child {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 768px) {
+
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .grupos-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .header p {
+                font-size: 14px;
+            }
+
+            .campo-nome {
+                font-size: 16px;
+                padding: 14px;
+            }
+
+            .btn-gerar {
+                font-size: 1rem;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+
+            <h1>🏆 BOLÃO COPA DO MUNDO 2026</h1>
+
+            <div class="regras-box">
+
+                <div class="regras-titulo">
+                    📋 Regras da Classificação
+                </div>
+
+                <div class="regras-item">
+                    ✅ 8 grupos devem ter 3 seleções
+                </div>
+
+                <div class="regras-item">
+                    ✅ 4 grupos devem ter apenas 2 seleções
+                </div>
+
+            </div>
+
+        </div>
+
+        <input type="text" id="nomeUsuario" class="campo-nome" placeholder="Digite seu nome completo..." required>
+
+        <div class="grupos-grid" id="grid-container"></div>
+
+        <button class="btn-gerar" onclick="gerarDocumento()">
+            GERAR COMPROVANTE PDF
+        </button>
+
+    </div>
+
+    <script>
+
+        const dados = {
+
+            "Grupo A": [
+                { n: "México", c: "mx" },
+                { n: "África do Sul", c: "za" },
+                { n: "Coreia do Sul", c: "kr" },
+                { n: "Tchéquia", c: "cz" }
+            ],
+
+            "Grupo B": [
+                { n: "Canadá", c: "ca" },
+                { n: "Bósnia", c: "ba" },
+                { n: "Catar", c: "qa" },
+                { n: "Suíça", c: "ch" }
+            ],
+
+            "Grupo C": [
+                { n: "Brasil", c: "br" },
+                { n: "Marrocos", c: "ma" },
+                { n: "Haiti", c: "ht" },
+                { n: "Escócia", c: "gb-sct" }
+            ],
+
+            "Grupo D": [
+                { n: "EUA", c: "us" },
+                { n: "Paraguai", c: "py" },
+                { n: "Austrália", c: "au" },
+                { n: "Turquia", c: "tr" }
+            ],
+
+            "Grupo E": [
+                { n: "Curaçao", c: "cw" },
+                { n: "Equador", c: "ec" },
+                { n: "Alemanha", c: "de" },
+                { n: "Costa do Marfim", c: "ci" }
+            ],
+
+            "Grupo F": [
+                { n: "Japão", c: "jp" },
+                { n: "Holanda", c: "nl" },
+                { n: "Suécia", c: "se" },
+                { n: "Tunísia", c: "tn" }
+            ],
+
+            "Grupo G": [
+                { n: "Bélgica", c: "be" },
+                { n: "Egito", c: "eg" },
+                { n: "Irã", c: "ir" },
+                { n: "Nova Zelândia", c: "nz" }
+            ],
+
+            "Grupo H": [
+                { n: "Espanha", c: "es" },
+                { n: "Cabo Verde", c: "cv" },
+                { n: "Arábia Saudita", c: "sa" },
+                { n: "Uruguai", c: "uy" }
+            ],
+
+            "Grupo I": [
+                { n: "França", c: "fr" },
+                { n: "Iraque", c: "iq" },
+                { n: "Noruega", c: "no" },
+                { n: "Senegal", c: "sn" }
+            ],
+
+            "Grupo J": [
+                { n: "Argentina", c: "ar" },
+                { n: "Argélia", c: "dz" },
+                { n: "Áustria", c: "at" },
+                { n: "Jordânia", c: "jo" }
+            ],
+
+            "Grupo K": [
+                { n: "Colômbia", c: "co" },
+                { n: "RD Congo", c: "cd" },
+                { n: "Portugal", c: "pt" },
+                { n: "Uzbequistão", c: "uz" }
+            ],
+
+            "Grupo L": [
+                { n: "Inglaterra", c: "gb-eng" },
+                { n: "Croácia", c: "hr" },
+                { n: "Gana", c: "gh" },
+                { n: "Panamá", c: "pa" }
+            ]
+        };
+
+        const container = document.getElementById('grid-container');
+
+        for (const [g, times] of Object.entries(dados)) {
+
+            const div = document.createElement('div');
+
+            div.className = 'grupo-card';
+
+            div.innerHTML = `<div class="grupo-titulo">${g}</div>`;
+
+            times.forEach(t => {
+
+                div.innerHTML += `
+            <div class="selecao">
+
+                <span>
+                    <img src="https://flagcdn.com/w40/${t.c}.png">
+                    ${t.n}
+                </span>
+
+                <input
+                    type="checkbox"
+                    name="${g}"
+                    value="${t.n}"
+                    onchange="limitar(this)"
+                >
+
+            </div>
+        `;
+            });
+
+            container.appendChild(div);
+        }
+
+        function limitar(el) {
+
+            const grupoAtual = el.name;
+
+            const marcadosGrupo =
+                document.querySelectorAll(
+                    `input[name="${grupoAtual}"]:checked`
+                );
+
+            // máximo 3 por grupo
+            if (marcadosGrupo.length > 3) {
+
+                alert(
+                    "Você pode escolher no máximo 3 seleções neste grupo!"
+                );
+
+                el.checked = false;
+
+                return;
+            }
+
+            // conta grupos com 3 seleções
+            let gruposComTres = 0;
+
+            for (const g in dados) {
+
+                const qtd =
+                    document.querySelectorAll(
+                        `input[name="${g}"]:checked`
+                    ).length;
+
+                if (qtd === 3) {
+                    gruposComTres++;
+                }
+            }
+
+            // não pode passar de 8
+            if (gruposComTres > 8) {
+
+                alert(
+                    "Você só pode escolher 3 seleções em 8 grupos!"
+                );
+
+                el.checked = false;
+
+                return;
+            }
+
+            // avisa quando completar 8
+            if (
+                gruposComTres === 8 &&
+                marcadosGrupo.length === 3
+            ) {
+
+                alert(
+                    "Você já selecionou os 8 grupos permitidos com 3 seleções. Os próximos grupos poderão ter apenas 2 seleções."
+                );
+            }
+        }
+
+        /* HASH */
+        async function gerarHash(texto) {
+
+            const encoder = new TextEncoder();
+
+            const data = encoder.encode(texto);
+
+            const hashBuffer =
+                await crypto.subtle.digest('SHA-256', data);
+
+            const hashArray =
+                Array.from(new Uint8Array(hashBuffer));
+
+            return hashArray
+                .map(b => b.toString(16).padStart(2, '0'))
+                .join('');
+        }
+
+        async function gerarDocumento() {
+
+            const nome =
+                document
+                    .getElementById('nomeUsuario')
+                    .value
+                    .trim();
+
+            if (!nome) {
+
+                alert(
+                    "Por favor, preencha seu nome!"
+                );
+
+                return;
+            }
+
+            const palpites = {};
+
+            let gruposComTres = 0;
+
+            for (const g in dados) {
+
+                const escolhidos = Array
+                    .from(
+                        document.querySelectorAll(
+                            `input[name="${g}"]:checked`
+                        )
+                    )
+                    .map(i => i.value);
+
+                // mínimo 2 máximo 3
+                if (
+                    escolhidos.length < 2 ||
+                    escolhidos.length > 3
+                ) {
+
+                    alert(
+                        "Escolha 2 ou 3 seleções no " + g
+                    );
+
+                    return;
+                }
+
+                if (escolhidos.length === 3) {
+                    gruposComTres++;
+                }
+
+                palpites[g] = escolhidos;
+            }
+
+            // precisa ter exatamente 8 grupos com 3
+            if (gruposComTres !== 8) {
+
+                alert(
+                    "Você precisa selecionar exatamente 8 grupos com 3 seleções."
+                );
+
+                return;
+            }
+
+            const agora = new Date();
+
+            const dataHora =
+                agora.toLocaleString('pt-BR');
+
+            const senha =
+                "b01abf84324066bdb4eed4d5bf20f887";
+
+            const textoHash =
+                nome +
+                "|" +
+                dataHora +
+                "|" +
+                JSON.stringify(palpites) +
+                "|" +
+                senha;
+
+            const hash =
+                await gerarHash(textoHash);
+
+            const { jsPDF } = window.jspdf;
+
+            const doc = new jsPDF({
+                orientation: "portrait",
+                unit: "mm",
+                format: "a4"
+            });
+
+            let y = 20;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(20);
+
+            doc.text(
+                "COMPROVANTE OFICIAL DE APOSTA",
+                105,
+                y,
+                { align: "center" }
+            );
+
+            y += 10;
+
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "normal");
+
+            doc.text(
+                "Bolão Copa do Mundo 2026",
+                105,
+                y,
+                { align: "center" }
+            );
+
+            y += 20;
+
+            doc.setFont("helvetica", "bold");
+
+            doc.text(
+                "Apostador:",
+                20,
+                y
+            );
+
+            doc.setFont("helvetica", "normal");
+
+            doc.text(
+                nome,
+                55,
+                y
+            );
+
+            y += 10;
+
+            doc.setFont("helvetica", "bold");
+
+            doc.text(
+                "Horário da aposta:",
+                20,
+                y
+            );
+
+            doc.setFont("helvetica", "normal");
+
+            doc.text(
+                dataHora,
+                65,
+                y
+            );
+
+            y += 20;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(14);
+
+            doc.text(
+                "Palpites:",
+                20,
+                y
+            );
+
+            y += 10;
+
+            doc.setFontSize(11);
+            doc.setFont("helvetica", "normal");
+
+            for (const [grupo, times] of Object.entries(palpites)) {
+
+                doc.text(
+                    `${grupo}: ${times.join(", ")}`,
+                    20,
+                    y
+                );
+
+                y += 8;
+
+                if (y > 250) {
+
+                    doc.addPage();
+
+                    y = 20;
+                }
+            }
+
+            y += 15;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(10);
+
+            doc.text(
+                "HASH DE VALIDAÇÃO:",
+                20,
+                y
+            );
+
+            y += 6;
+
+            doc.setFont("courier", "normal");
+            doc.setFontSize(8);
+
+            const hashFormatado =
+                hash.match(/.{1,64}/g);
+
+            hashFormatado.forEach(linha => {
+
+                doc.text(
+                    linha,
+                    20,
+                    y
+                );
+
+                y += 5;
+            });
+
+            y += 10;
+
+            doc.setFont("helvetica", "italic");
+            doc.setFontSize(9);
+
+            doc.text(
+                "O hash valida o horário e integridade da aposta.",
+                105,
+                y,
+                { align: "center" }
+            );
+
+            doc.save(
+                `Bolao_2026_${nome.replace(/\s/g, '_')}.pdf`
+            );
+        }
+
+    </script>
+
+</body>
+
+</html>
